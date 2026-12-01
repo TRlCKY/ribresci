@@ -8,26 +8,29 @@ import pygame
 
 def main() -> None:
     pygame.init()
+    screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
+    clock = pygame.time.Clock()
+    screen_w_h = screen.get_size()
+    font = pygame.font.SysFont("papyrus", 42)
     running = True
+    argv = sys.argv
+    # try:
+    if len(argv) != 2:
+        raise Exception("Number of arguments isn't 2. Wronge.")
+    init_list = get_values(argv)
+    parser(init_list, argv[1])
+    hubs = init_hubs(init_list)
+    drones = init_drones(init_list)
+    connections = init_connections(init_list, hubs)
+    get_connected(connections, hubs)
+    # print_info(hubs, drones, connections)
+    start(drones, connections, hubs)
     while running:
-        argv = sys.argv
-        # try:
-        if len(argv) != 2:
-            raise Exception("Number of arguments isn't 2. Wronge.")
-        init_list = get_values(argv)
-        parser(init_list, argv[1])
-        hubs = init_hubs(init_list)
-        drones = init_drones(init_list)
-        connections = init_connections(init_list, hubs)
-        get_connected(connections, hubs)
-        # print_info(hubs, drones, connections)
-
-        start(drones, connections, hubs)
-        # except ParsingException as e:
-        #     print(f"Got parsing Exception: {e}")
-        # except Exception as e:
-        #     print(f"Got Exception: {e}")
         running = False
+    # except ParsingException as e:
+    #     print(f"Got parsing Exception: {e}")
+    # except Exception as e:
+    #     print(f"Got Exception: {e}")
     pygame.quit()
 
 
@@ -151,6 +154,7 @@ def has_room(curr_hub: Hub, poss_hub: Hub,
     return False
 
 
+# Stampa le info di hub, droni e connessioni (Incredibile)
 def print_info(hubs: list[Hub], drones: list[Drone],
                connections: list[Connection]) -> None:
     print("=== HUB INFO ===")
@@ -167,6 +171,7 @@ def print_info(hubs: list[Hub], drones: list[Drone],
     print()
 
 
+# Controlla se tutti i droni sono arrivati nell'end_hub
 def check_drones(d_list: list[Drone]) -> bool:
     x = 0
     for d in d_list:

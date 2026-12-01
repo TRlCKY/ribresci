@@ -2,6 +2,7 @@ from classes import Hub, Connection
 import heapq
 
 
+# Prende l'hub vicino (mind blowing)
 def get_near_conn_hub(hub: Hub, connection: Connection) -> Hub:
     if connection.hub0.name == hub.name:
         return connection.hub1
@@ -9,6 +10,7 @@ def get_near_conn_hub(hub: Hub, connection: Connection) -> Hub:
         return connection.hub0
 
 
+# Restituisce un dict con i costi da ogni hub fino a end
 def dijkstra(hub_list: list[Hub]) -> dict[str, int]:
     distances: dict[str, int] = {}
     end_hub: Hub | None = None

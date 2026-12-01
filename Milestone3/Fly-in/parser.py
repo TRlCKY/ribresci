@@ -3,6 +3,7 @@ from classes import ParsingException
 from classes import init_hubs
 
 
+# Controlla che i metadata siano tutti corretti
 def check_metadata(current_line: int, line0: str) -> tuple[int, str]:
     # Prende solo i metadata
     lines = line0.split(' ', 4)
@@ -44,6 +45,8 @@ def check_metadata(current_line: int, line0: str) -> tuple[int, str]:
     return (0, "")
 
 
+# Controlla che le connessioni dichiarate abbiano solo hub gia' dichiarati in
+# precedenza
 def check_previously_connection(text: str) -> None:
     with open(text, "r") as f:
         lines = f.readlines()
@@ -214,6 +217,7 @@ def parser(new_list: list[str], text: str) -> None:
                                        f"{get_line(text, c)}")
 
 
+# Crea una lista con le linee che non sono vuote o iniziano con '#'
 def get_values(argv: list[str]) -> list[str]:
     x = 0
     current_line = 0
@@ -287,6 +291,7 @@ def get_line(file: str, find: str) -> int:
     return -1
 
 
+# E' il main (parte 2, ma inutile ora)
 def main() -> None:
     argv = sys.argv
     # try:

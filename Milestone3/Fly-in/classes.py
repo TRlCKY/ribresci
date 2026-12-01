@@ -193,3 +193,20 @@ def init_connections(init_list: list[str],
             connection = Connection(hub00, hub11, max)
             connection_list.append(connection)
     return connection_list
+
+
+# Stampa le info di hub, droni e connessioni (Incredibile)
+def print_info(hubs: list[Hub], drones: list[Drone],
+               connections: list[Connection]) -> None:
+    print("=== HUB INFO ===")
+    for hub in hubs:
+        hub.show()
+    print()
+    print("=== DRONE INFO ===")
+    for drone in drones:
+        drone.show()
+    print()
+    print("=== CONNECTION INFO ===")
+    for conn in connections:
+        conn.show()
+    print()

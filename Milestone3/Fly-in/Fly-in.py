@@ -5,6 +5,7 @@ from classes import init_hubs, init_drones, init_connections, get_connected
 # from classes import print_info
 from solver import dijkstra, get_near_conn_hub
 from utils import check_drones, has_room, update_connection
+from pygame_stuff import get_sizes, create_layout, Layout
 import pygame
 
 
@@ -13,9 +14,7 @@ def main() -> None:
     pygame.init()
     screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
     clock = pygame.time.Clock()
-    screen_w_h = screen.get_size()
     font_dimension = 42
-    running = True
     argv = sys.argv
     # try:
     if len(argv) != 2:
@@ -29,10 +28,9 @@ def main() -> None:
     drones = init_drones(init_list)
     connections = init_connections(init_list, hubs)
     get_connected(connections, hubs)
+    layout = create_layout(screen, w_h, hubs)
     # Inizia la simulazione
     start(drones, connections, hubs)
-    while running:
-        running = False
     # except ParsingException as e:
     #     print(f"Got parsing Exception: {e}")
     # except Exception as e:
@@ -40,45 +38,12 @@ def main() -> None:
     pygame.quit()
 
 
-def get_sizes(init_list: list[str]) -> tuple[int, int, int, int]:
-    max_w = 0
-    min_w = 0
-    max_h = 0
-    min_h = 0
-
-    # Prende i primi valori disponibili come valori iniziali
-    for string in init_list:
-        if (string.startswith('start_hub') or string.startswith('hub')
-           or string.startswith('end_hub')):
-            str0 = string.split(' ')
-            max_w = int(str0[2])
-            max_h = int(str0[3])
-            min_w = max_w
-            min_h = max_h
-            break
-
-    # Vengono trovati i valori massimi e minimi per rappresentare gli hub
-    # proporzionalmente
-    for str in init_list:
-        if (str.startswith('start_hub') or str.startswith('hub')
-           or str.startswith('end_hub')):
-            str00 = str.split(' ')
-            poss_x = int(str00[2])
-            poss_y = int(str00[3])
-            if poss_x > max_w:
-                max_w = poss_x
-            if poss_x < min_w:
-                min_w = poss_x
-            if poss_y > max_h:
-                max_h = poss_y
-            if poss_y < min_h:
-                min_h = poss_y
-    return (max_w, min_w, max_h, min_h)
-
-
 # Inizia la simulazione
 def start(d_list: list[Drone], c_list: list[Connection],
           h_list: list[Hub]) -> None:
+    running = True
+    current_turn = 1
+    last_turn = len(history) - 1
     distances: dict[str, int] = dijkstra(h_list)
     start_hub: Hub | None = None
     # Trova l'hub di partenza
@@ -89,13 +54,12 @@ def start(d_list: list[Drone], c_list: list[Connection],
     if start_hub is None:
         raise Exception("There's something wrong, I can feel it. No start hub "
                         "in hub list.")
-    current_turn = 1
     # I droni partono da start e hanno visitato solo quello
     for drone in d_list:
         drone.current_hub = start_hub
         drone.visited.append(start_hub)
     # Continua ad andare fino a quando non arrivano tutti i droni alla fine
-    while True:
+    while running:
         if check_drones(d_list) is True:
             break
         print(f"\nTurn {current_turn}:")

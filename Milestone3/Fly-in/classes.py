@@ -92,13 +92,13 @@ class Drone():
               f"CURRENT CONNECTION: {curr_connection}. "
               f"STATUS: {self.status}. ")
 
-    def print_status(self, hub: Hub) -> None:
+    def print_status(self, hub: Hub) -> str:
         if self.status == "wait":
-            print(f"Drone {self.id} is waiting in hub '{hub.name}'")
+            return f"Drone {self.id} is waiting in hub '{hub.name}'\n"
         if self.status == "reach":
-            print(f"Drone {self.id} reached hub '{hub.name}'")
+            return f"Drone {self.id} reached hub '{hub.name}'\n"
         if self.status == "restricted":
-            print(f"Drone {self.id} is reaching a restricted hub")
+            return f"Drone {self.id} is reaching a restricted hub\n"
         if self.status == "finish":
             return
         # self.show()

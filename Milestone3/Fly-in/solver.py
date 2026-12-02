@@ -1,4 +1,5 @@
-from classes import Hub, Connection
+from classes import Hub, Connection, Drone
+from utils import check_drones, has_room, update_connection
 import heapq
 
 
@@ -43,3 +44,116 @@ def dijkstra(hub_list: list[Hub]) -> dict[str, int]:
                 distances[nxt.name] = new_cost
                 heapq.heappush(heap, (new_cost, nxt.name, nxt))
     return distances
+
+
+# Inizia la simulazione
+def start(d_list: list[Drone], c_list: list[Connection],
+          h_list: list[Hub]) -> list[str]:
+    current_turn = 0
+    distances: dict[str, int] = dijkstra(h_list)
+    start_hub: Hub | None = None
+    history: list[str] = []
+    # Trova l'hub di partenza
+    for h in h_list:
+        if h.type == "start":
+            start_hub = h
+            break
+    if start_hub is None:
+        raise Exception("There's something wrong, I can feel it. No start hub "
+                        "in hub list.")
+    # I droni partono da start e hanno visitato solo quello
+    for drone in d_list:
+        drone.current_hub = start_hub
+        drone.visited.append(start_hub)
+    # Continua ad andare fino a quando non arrivano tutti i droni alla fine
+    while True:
+        string = ""
+        if current_turn == 0:
+            current_turn += 1
+            for drone in d_list:
+                string += drone.print_status(drone.current_hub)
+            history.append(string)
+            string = ""
+        if check_drones(d_list) is True:
+            break
+        string += f"Turn {current_turn}:\n"
+        # Inizio turno
+        for drone in d_list:
+            poss_hubs: list[Hub] = []
+            # I droni che sono su end non fanno nulla
+            if (drone.current_hub is not None
+               and drone.current_hub.type == "end"):
+                drone.status = "finish"
+                continue
+            if drone.status == "restricted":
+                drone.status = "reach"
+            else:
+                # Si trovano gli hub raggiungibili
+                for conn in drone.current_hub.connected:
+                    hub1 = get_near_conn_hub(drone.current_hub, conn)
+                    # Vengono considerati solo quelli non visitati
+                    if hub1 not in drone.visited:
+                        poss_hubs.append(hub1)
+                best_dist = int(distances.get(drone.current_hub.name))
+                best_hub: Hub | None = None
+                # Vengono aggiornati gli hub visitati
+                if drone.current_hub not in drone.visited:
+                    drone.visited.append(drone.current_hub)
+                for poss in poss_hubs:
+                    # Controlla se l'hub e la connessone sono liberi e viene
+                    # scelto quello con costo minore e in caso di parita' si
+                    # controlla se uno dei vari hub ha una priority
+                    if has_room(drone.current_hub, poss, c_list):
+                        if ((best_dist > distances.get(poss.name))
+                            or (best_dist == distances.get(poss.name)
+                                and poss.zone == "priority")):
+                            best_dist = distances.get(poss.name)
+                            # Alla fine del for il drone di turno sara' nel
+                            # percorso disponibile piu' veloce, oppure aspetta
+                            best_hub = poss
+                if best_hub is not None:
+                    update_connection(drone, drone.current_hub,
+                                      best_hub, c_list)
+            # Vengono aggiornate le posizioni dei droni i loro status
+            # Se best_hub resta None, non ci sono movimenti disponibili
+            if best_hub is None:
+                drone.status = "wait"
+            # Quando current_hub = None significa che arriva all'hub restricted
+            elif drone.current_hub is None:
+                drone.status = "reach"
+                drone.current_hub = drone.next_hub
+                # Si aggiornano i valori delle connessioni e degli hub
+                if drone.prev_hub is not None:
+                    drone.prev_hub.current_drones -= 1
+                drone.current_hub.current_drones += 1
+                if drone.prev_connection is not None:
+                    drone.prev_connection.drones_inside -= 1
+                drone.current_connection.drones_inside += 1
+                drone.next_hub = None
+            elif best_hub.zone == "restricted":
+                # Si aggiornano i valori dell'hub che viene lasciato
+                drone.prev_hub = drone.current_hub
+                drone.current_hub = None
+                drone.next_hub = best_hub
+                drone.current_connection.drones_inside += 1
+                drone.status = "restricted"
+            elif best_hub.zone == "normal" or best_hub.zone == "priority":
+                drone.status = "reach"
+                # Si aggiornano i valori delle connessioni e degli hub
+                drone.prev_hub = drone.current_hub
+                drone.current_hub = best_hub
+                if drone.prev_hub is not None:
+                    drone.prev_hub.current_drones -= 1
+                drone.current_hub.current_drones += 1
+                if drone.prev_connection is not None:
+                    drone.prev_connection.drones_inside -= 1
+                drone.current_connection.drones_inside += 1
+            # Il drone compie un azione e stampa il suo status
+            string += drone.print_status(drone.current_hub)
+            if (drone.current_hub is not None
+               and drone.current_hub.type == 'end'):
+                drone.status = "finish"
+                drone.current_connection.drones_inside -= 1
+        history.append(string)
+        current_turn += 1
+    return history

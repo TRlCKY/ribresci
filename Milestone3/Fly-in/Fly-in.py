@@ -4,19 +4,17 @@ from parser import parser, get_values
 from solver import start
 from classes import init_hubs, init_drones, init_connections, get_connected
 # from classes import print_info
-# from pygame_stuff import get_sizes, create_layout, Layout
+from pygame_stuff import Visualizer
 import pygame
 
 
 # E' il main
 def main() -> None:
+    # try:
     pygame.init()
-    screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
-    clock = pygame.time.Clock()
     # font_dimension = 42
     argv = sys.argv
     running = True
-    # try:
     if len(argv) != 2:
         raise Exception("Number of arguments isn't 2. Wronge.")
     init_list = get_values(argv)
@@ -34,6 +32,7 @@ def main() -> None:
     # print(history)
     current_turn = 0
     last_turn = len(history) - 1
+    visualizer = Visualizer(hubs, connections, history)
     while running:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
@@ -45,14 +44,14 @@ def main() -> None:
                     current_turn = min(current_turn + 1, last_turn)
                 elif event.type == pygame.K_LEFT:
                     current_turn = max(current_turn - 1, 0)
-        draw_stuff(history, current_turn, screen)
+        visualizer.draw_stuff(current_turn)
         pygame.display.flip()
-        clock.tick(30)
+        visualizer.clock.tick(30)
+    pygame.quit()
     # except ParsingException as e:
     #     print(f"Got parsing Exception: {e}")
     # except Exception as e:
     #     print(f"Got Exception: {e}")
-    pygame.quit()
 
 
 if __name__ == "__main__":

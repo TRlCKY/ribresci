@@ -59,7 +59,7 @@ class Drone():
         visited = ''
         if self.visited is not None:
             for h in self.visited:
-                visited += f'{h.name}, '
+                visited += f'{h}, '
         else:
             visited = 'none'
         if self.prev_hub is not None:
@@ -100,8 +100,8 @@ class Drone():
         if self.status == "restricted":
             return f"Drone {self.id} is reaching a restricted hub\n"
         if self.status == "finish":
-            return
-        # self.show()
+            return ""
+        return ""
 
 
 def init_drones(init_list: list[str]) -> list[Drone]:

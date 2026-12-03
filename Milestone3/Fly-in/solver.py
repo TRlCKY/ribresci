@@ -64,14 +64,15 @@ def start(d_list: list[Drone], c_list: list[Connection],
     # I droni partono da start e hanno visitato solo quello
     for drone in d_list:
         drone.current_hub = start_hub
-        drone.visited.append(start_hub)
+        drone.visited.append(start_hub.name)
     # Continua ad andare fino a quando non arrivano tutti i droni alla fine
     while True:
         string = ""
         if current_turn == 0:
             current_turn += 1
             for drone in d_list:
-                string += drone.print_status(drone.current_hub)
+                if drone.current_hub is not None:
+                    string += drone.print_status(drone.current_hub)
             history.append(string)
             string = ""
         if check_drones(d_list) is True:
@@ -89,29 +90,35 @@ def start(d_list: list[Drone], c_list: list[Connection],
                 drone.status = "reach"
             else:
                 # Si trovano gli hub raggiungibili
-                for conn in drone.current_hub.connected:
-                    hub1 = get_near_conn_hub(drone.current_hub, conn)
-                    # Vengono considerati solo quelli non visitati
-                    if hub1 not in drone.visited:
-                        poss_hubs.append(hub1)
-                best_dist = int(distances.get(drone.current_hub.name))
+                if drone.current_hub is not None:
+                    for conn in drone.current_hub.connected:
+                        hub1 = get_near_conn_hub(drone.current_hub, conn)
+                        # Vengono considerati solo quelli non visitati
+                        if hub1.name not in drone.visited:
+                            poss_hubs.append(hub1)
+                    best_dist = int(distances.get(drone.current_hub.name))
+                else:
+                    best_dist = None
                 best_hub: Hub | None = None
                 # Vengono aggiornati gli hub visitati
-                if drone.current_hub not in drone.visited:
-                    drone.visited.append(drone.current_hub)
+                if (drone.current_hub is not None and
+                   drone.current_hub.name not in drone.visited):
+                    drone.visited.append(drone.current_hub.name)
                 for poss in poss_hubs:
                     # Controlla se l'hub e la connessone sono liberi e viene
                     # scelto quello con costo minore e in caso di parita' si
                     # controlla se uno dei vari hub ha una priority
-                    if has_room(drone.current_hub, poss, c_list):
-                        if ((best_dist > distances.get(poss.name))
-                            or (best_dist == distances.get(poss.name)
-                                and poss.zone == "priority")):
+                    if (drone.current_hub is not None and
+                       has_room(drone.current_hub, poss, c_list)):
+                        if (best_dist is not None and
+                            ((best_dist > distances.get(poss.name))
+                             or (best_dist == distances.get(poss.name)
+                                 and poss.zone == "priority"))):
                             best_dist = distances.get(poss.name)
                             # Alla fine del for il drone di turno sara' nel
                             # percorso disponibile piu' veloce, oppure aspetta
                             best_hub = poss
-                if best_hub is not None:
+                if best_hub is not None and drone.current_hub is not None:
                     update_connection(drone, drone.current_hub,
                                       best_hub, c_list)
             # Vengono aggiornate le posizioni dei droni i loro status
@@ -125,17 +132,20 @@ def start(d_list: list[Drone], c_list: list[Connection],
                 # Si aggiornano i valori delle connessioni e degli hub
                 if drone.prev_hub is not None:
                     drone.prev_hub.current_drones -= 1
-                drone.current_hub.current_drones += 1
+                if drone.current_hub is not None:
+                    drone.current_hub.current_drones += 1
                 if drone.prev_connection is not None:
                     drone.prev_connection.drones_inside -= 1
-                drone.current_connection.drones_inside += 1
+                if drone.current_connection is not None:
+                    drone.current_connection.drones_inside += 1
                 drone.next_hub = None
             elif best_hub.zone == "restricted":
                 # Si aggiornano i valori dell'hub che viene lasciato
                 drone.prev_hub = drone.current_hub
                 drone.current_hub = None
                 drone.next_hub = best_hub
-                drone.current_connection.drones_inside += 1
+                if drone.current_connection is not None:
+                    drone.current_connection.drones_inside += 1
                 drone.status = "restricted"
             elif best_hub.zone == "normal" or best_hub.zone == "priority":
                 drone.status = "reach"
@@ -144,16 +154,19 @@ def start(d_list: list[Drone], c_list: list[Connection],
                 drone.current_hub = best_hub
                 if drone.prev_hub is not None:
                     drone.prev_hub.current_drones -= 1
-                drone.current_hub.current_drones += 1
+                if drone.current_hub is not None:
+                    drone.current_hub.current_drones += 1
                 if drone.prev_connection is not None:
                     drone.prev_connection.drones_inside -= 1
-                drone.current_connection.drones_inside += 1
+                if drone.current_connection is not None:
+                    drone.current_connection.drones_inside += 1
             # Il drone compie un azione e stampa il suo status
             string += drone.print_status(drone.current_hub)
             if (drone.current_hub is not None
                and drone.current_hub.type == 'end'):
                 drone.status = "finish"
-                drone.current_connection.drones_inside -= 1
+                if drone.current_connection is not None:
+                    drone.current_connection.drones_inside -= 1
         history.append(string)
         current_turn += 1
     return history

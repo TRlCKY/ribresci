@@ -11,7 +11,6 @@ import pygame
 # E' il main
 def main() -> None:
     # try:
-    pygame.init()
     # font_dimension = 42
     argv = sys.argv
     running = True
@@ -29,9 +28,13 @@ def main() -> None:
     # layout = create_layout(screen, sizes, hubs)
     # Inizia la simulazione
     history = start(drones, connections, hubs)
+    for h in history:
+        print(h)
     # print(history)
     current_turn = 0
     last_turn = len(history) - 1
+    # Inizio pygame
+    pygame.init()
     visualizer = Visualizer(hubs, connections, history)
     while running:
         for event in pygame.event.get():
@@ -40,11 +43,9 @@ def main() -> None:
             elif event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_ESCAPE:
                     running = False
-                elif event.key == pygame.K_RIGHT:
+                elif event.key == pygame.K_SPACE:
                     current_turn = min(current_turn + 1, last_turn)
-                elif event.type == pygame.K_LEFT:
-                    current_turn = max(current_turn - 1, 0)
-        visualizer.draw_stuff(current_turn)
+        visualizer.draw_stuff()
         pygame.display.flip()
         visualizer.clock.tick(30)
     pygame.quit()

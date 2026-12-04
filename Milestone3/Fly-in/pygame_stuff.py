@@ -3,14 +3,12 @@ import pygame
 
 
 class Visualizer():
-    def __init__(self, hubs: list[Hub], connections: list[Connection],
-                 history: list[str]):
+    def __init__(self, hubs: list[Hub], connections: list[Connection]):
         self.hubs = hubs
         self.connections = connections
-        self.history = history
-        self.margin = 100
-        self.width = 1200
-        self.height = 800
+        self.margin = 150
+        self.width = 1600
+        self.height = 1000
         self.screen = pygame.display.set_mode((self.width, self.height))
         self.clock = pygame.time.Clock()
         self.background = pygame.image.load("images/war_background.jpg")
@@ -56,7 +54,7 @@ class Visualizer():
         self.scale = min(scale0, scale1)
         if self.scale == float("inf"):
             self.scale = 1
-        self.scale = min(self.scale, 150)
+        self.scale = min(self.scale, 250)
         self.center = ((max_x + min_x) / 2,
                        (max_y + min_y) / 2)
 
@@ -71,7 +69,7 @@ class Visualizer():
                              self.on_the_screen(conn.hub0),
                              self.on_the_screen(conn.hub1), 3)
         # Viene definito il raggio degli hub
-        radius = max(6, int(self.scale * 0.15))
+        radius = max(15, int(self.scale * 0.25))
         for hub in self.hubs:
             x_y = self.on_the_screen(hub)
             color = self.get_color(hub)

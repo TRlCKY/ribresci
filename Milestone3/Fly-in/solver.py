@@ -1,5 +1,5 @@
 from classes import Hub, Connection, Drone
-from utils import check_drones, has_room, update_connection
+from utils import check_drones, has_room, update_connection, take_image
 import heapq
 
 
@@ -48,11 +48,12 @@ def dijkstra(hub_list: list[Hub]) -> dict[str, int]:
 
 # Inizia la simulazione
 def start(d_list: list[Drone], c_list: list[Connection],
-          h_list: list[Hub]) -> list[str]:
+          h_list: list[Hub]) -> tuple[list[str], list[list[tuple[float, float]]]]:
     current_turn = 0
     distances: dict[str, int] = dijkstra(h_list)
     start_hub: Hub | None = None
     history: list[str] = []
+    images: list[list[tuple[float, float]]]
     # Trova l'hub di partenza
     for h in h_list:
         if h.type == "start":
@@ -168,5 +169,6 @@ def start(d_list: list[Drone], c_list: list[Connection],
                 if drone.current_connection is not None:
                     drone.current_connection.drones_inside -= 1
         history.append(string)
+        images.append(take_image(d_list))
         current_turn += 1
-    return history
+    return history, images

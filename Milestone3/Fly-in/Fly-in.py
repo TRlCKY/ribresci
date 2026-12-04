@@ -27,9 +27,7 @@ def main() -> None:
     get_connected(connections, hubs)
     # layout = create_layout(screen, sizes, hubs)
     # Inizia la simulazione
-    history = start(drones, connections, hubs)
-    for h in history:
-        print(h)
+    history, images = start(drones, connections, hubs)
     # print(history)
     current_turn = 0
     last_turn = len(history) - 1
@@ -44,6 +42,7 @@ def main() -> None:
                 if event.key == pygame.K_ESCAPE:
                     running = False
                 elif event.key == pygame.K_SPACE:
+                    print(history[current_turn])
                     current_turn = min(current_turn + 1, last_turn)
         visualizer.draw_stuff()
         pygame.display.flip()

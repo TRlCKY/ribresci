@@ -37,15 +37,16 @@ def check_drones(d_list: list[Drone]) -> bool:
 
 # Restituisce una lista con le coordinate dei vari droni
 def take_image(d_list: list[Drone]) -> list[tuple[float, float]]:
-    img: list[tuple[float, float]] = []
+    img: list[list[tuple[float, float]]] = []
     for drone in d_list:
         if drone.current_hub is not None:
             # Caso in cui il drone non e' in una zona restricted
-            img.append(float(drone.current_hub.x), float(drone.current_hub.y))
+            img.append((float(drone.current_hub.x),
+                        float(drone.current_hub.y)))
         elif drone.prev_hub is not None and drone.next_hub is not None:
             # Caso in cui il drone si trova a meta' della connessione
-            img.append((drone.prev_hub.x + drone.next_hub.x) / 2,
-                       (drone.prev_hub.y + drone.next_hub.y) / 2)
+            img.append(((drone.prev_hub.x + drone.next_hub.x) / 2,
+                       (drone.prev_hub.y + drone.next_hub.y) / 2))
         else:
-            img.append(0.0, 0.0)
+            img.append((0.0, 0.0))
     return img

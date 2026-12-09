@@ -48,12 +48,13 @@ def dijkstra(hub_list: list[Hub]) -> dict[str, int]:
 
 # Inizia la simulazione
 def start(d_list: list[Drone], c_list: list[Connection],
-          h_list: list[Hub]) -> tuple[list[str], list[list[tuple[float, float]]]]:
+          h_list: list[Hub]) -> tuple[list[str],
+                                      list[list[tuple[float, float]]]]:
     current_turn = 0
     distances: dict[str, int] = dijkstra(h_list)
     start_hub: Hub | None = None
     history: list[str] = []
-    images: list[list[tuple[float, float]]]
+    images: list[list[tuple[float, float]]] = []
     # Trova l'hub di partenza
     for h in h_list:
         if h.type == "start":
@@ -66,6 +67,8 @@ def start(d_list: list[Drone], c_list: list[Connection],
     for drone in d_list:
         drone.current_hub = start_hub
         drone.visited.append(start_hub.name)
+    # Viene presa la fase iniziale da rappresentare
+    images.append(take_image(d_list))
     # Continua ad andare fino a quando non arrivano tutti i droni alla fine
     while True:
         string = ""

@@ -30,10 +30,9 @@ def main() -> None:
     history, images = start(drones, connections, hubs)
     # print(history)
     current_turn = 0
-    last_turn = len(history) - 1
     # Inizio pygame
     pygame.init()
-    visualizer = Visualizer(hubs, connections, history)
+    visualizer = Visualizer(hubs, connections, history, images)
     while running:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
@@ -43,7 +42,7 @@ def main() -> None:
                     running = False
                 elif event.key == pygame.K_SPACE:
                     print(history[current_turn])
-                    current_turn = min(current_turn + 1, last_turn)
+                visualizer.current_turn = current_turn
         visualizer.draw_stuff()
         pygame.display.flip()
         visualizer.clock.tick(30)

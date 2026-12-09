@@ -34,6 +34,7 @@ def main() -> None:
     # Inizio pygame
     pygame.init()
     visualizer = Visualizer(hubs, connections, history, images)
+    real_turn = 1
     while running:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
@@ -44,7 +45,9 @@ def main() -> None:
                 elif event.key in (pygame.K_SPACE, pygame.K_RIGHT):
                     if visualizer.animation >= 1.0:
                         current_turn = min(current_turn + 1, last_turn)
-                        print(history[current_turn])
+                        if current_turn == real_turn:
+                            print(history[current_turn])
+                            real_turn += 1
                 elif event.key == pygame.K_LEFT:
                     if visualizer.animation >= 1.0:
                         current_turn = max(current_turn - 1, 0)

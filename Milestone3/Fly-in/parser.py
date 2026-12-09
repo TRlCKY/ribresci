@@ -91,17 +91,13 @@ def parser(new_list: list[str], text: str) -> None:
            or line.startswith('end_hub: ')):
             hub_list.append(line)
     # Controllo che tutti i nomi siano diversi
-    for name0 in hub_list:
-        for name1 in hub_list:
-            if name0 == name1:
-                continue
-            name00 = name0.split(' ')
-            name10 = name1.split(' ')
-            if (name00[1] == name10[1]):
-                raise ParsingException("Same hub name in more than a hub in "
-                                       f"line {get_line(text, name00[1])}")
-            name0 = ' '.join(name0)
-            name1 = ' '.join(name1)
+    seen: set[str] = set()
+    for line in hub_list:
+        name = line.split(' ')[1]
+        if name in seen:
+            raise ParsingException("Same hub name in more than a hub in "
+                                   f"line {get_line(text, name)}")
+        seen.add(name)
 
     connections = list()
     for line in new_list:

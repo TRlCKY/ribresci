@@ -30,6 +30,7 @@ def main() -> None:
     history, images = start(drones, connections, hubs)
     # print(history)
     current_turn = 0
+    last_turn = len(images) - 1
     # Inizio pygame
     pygame.init()
     visualizer = Visualizer(hubs, connections, history, images)
@@ -40,9 +41,14 @@ def main() -> None:
             elif event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_ESCAPE:
                     running = False
-                elif event.key == pygame.K_SPACE:
-                    print(history[current_turn])
-                visualizer.current_turn = current_turn
+                elif event.key in (pygame.K_SPACE, pygame.K_RIGHT):
+                    if visualizer.animation >= 1.0:
+                        current_turn = min(current_turn + 1, last_turn)
+                        print(history[current_turn])
+                elif event.key == pygame.K_LEFT:
+                    if visualizer.animation >= 1.0:
+                        current_turn = max(current_turn - 1, 0)
+                visualizer.set_turn(current_turn)
         visualizer.draw_stuff()
         pygame.display.flip()
         visualizer.clock.tick(30)

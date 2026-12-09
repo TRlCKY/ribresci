@@ -100,7 +100,7 @@ def start(d_list: list[Drone], c_list: list[Connection],
                         # Vengono considerati solo quelli non visitati
                         if hub1.name not in drone.visited:
                             poss_hubs.append(hub1)
-                    best_dist = int(distances.get(drone.current_hub.name))
+                    best_dist = distances.get(drone.current_hub.name)
                 else:
                     best_dist = None
                 best_hub: Hub | None = None
@@ -114,11 +114,13 @@ def start(d_list: list[Drone], c_list: list[Connection],
                     # controlla se uno dei vari hub ha una priority
                     if (drone.current_hub is not None and
                        has_room(drone.current_hub, poss, c_list)):
+                        dist = distances.get(poss.name)
                         if (best_dist is not None and
-                            ((best_dist > distances.get(poss.name))
-                             or (best_dist == distances.get(poss.name)
+                            dist is not None and
+                            ((best_dist > dist)
+                             or (best_dist == dist
                                  and poss.zone == "priority"))):
-                            best_dist = distances.get(poss.name)
+                            best_dist = dist
                             # Alla fine del for il drone di turno sara' nel
                             # percorso disponibile piu' veloce, oppure aspetta
                             best_hub = poss
@@ -165,7 +167,9 @@ def start(d_list: list[Drone], c_list: list[Connection],
                 if drone.current_connection is not None:
                     drone.current_connection.drones_inside += 1
             # Il drone compie un azione e stampa il suo status
-            string += drone.print_status(drone.current_hub)
+            hub_curr = drone.current_hub
+            if hub_curr is not None:
+                string += drone.print_status(hub_curr)
             if (drone.current_hub is not None
                and drone.current_hub.type == 'end'):
                 drone.status = "finish"

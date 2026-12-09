@@ -13,6 +13,7 @@ class Visualizer():
         self.screen = pygame.display.set_mode((self.width, self.height))
         self.clock = pygame.time.Clock()
         self.background = pygame.image.load("images/war_background.jpg")
+        self.previous_turn = 0
         self.current_turn = 0
         self.scale: float = 0.0
         self.history = history
@@ -22,6 +23,8 @@ class Visualizer():
         self.hub_font = pygame.font.SysFont(None, 22)
         self.turn_font = pygame.font.SysFont(None, 36)
         self.labels: dict[str, pygame.Surface] = {}
+        self.animation = 1.0
+        self.speed = 0.05
         # Scala lo sfondo in base alle dimensioni della finestra
         self.background = pygame.transform.scale(self.background,
                                                  (self.width, self.height))
@@ -77,24 +80,25 @@ class Visualizer():
             pygame.draw.line(self.screen, (200, 200, 200),
                              self.on_the_screen(conn.hub0.x, conn.hub0.y),
                              self.on_the_screen(conn.hub1.x, conn.hub1.y), 3)
-        # Viene definito il raggio degli hub
-        radius = max(15, int(self.scale * 0.25))
+        text = f"Turn {self.current_turn}/{len(self.images) - 1}"
+        surf = self.turn_font.render(text, True, (255, 255, 255))
+        self.screen.blit(surf, (20, 20))
         for hub in self.hubs:
             x_y = self.on_the_screen(hub.x, hub.y)
             color = self.get_color(hub)
             # Schermo, colore, posizione, raggio, spessore
-            pygame.draw.circle(self.screen, color, (x_y), radius)
+            pygame.draw.circle(self.screen, color, (x_y), self.radius)
             # Disegna il bordo degli hub
-            pygame.draw.circle(self.screen, (0, 0, 0), x_y, radius, 2)
+            pygame.draw.circle(self.screen, (0, 0, 0), x_y, self.radius, 2)
             self.screen.blit(self.hub_img, self.hub_img.get_rect(center=x_y))
             # Scrive il nome dei droni partendo da 0 una sola volta, poi viene
             # salvato per i turni successivi
             if hub.name not in self.labels:
-                self.labels[hub.name] = self.make_label(hub, radius)
+                self.labels[hub.name] = self.make_label(hub, self.radius)
             label = self.labels[hub.name]
             self.screen.blit(label,
                              label.get_rect(midbottom=(x_y[0],
-                                                       x_y[1] - radius)))
+                                                       x_y[1] - self.radius)))
         # Si rappresentano i droni
         half_size = self.drone_size // 2
         for x, y in self.images[self.current_turn]:
@@ -140,8 +144,15 @@ class Visualizer():
 
     def load_hub_img(self) -> pygame.Surface | None:
         try:
-            img = pygame.image.load("images/Ballista1.png").convert_alpha()
+            img = pygame.image.load("images/Ballista.png").convert_alpha()
         except (pygame.error, FileNotFoundError):
             return None
         return pygame.transform.smoothscale(img, (self.drone_size,
                                                   self.drone_size))
+
+    def set_turn(self, turn: int) -> None:
+        if turn == self.current_turn:
+            return
+        self.previous_turn = self.current_turn
+        self.current_turn = turn
+        self.animation = 0.0

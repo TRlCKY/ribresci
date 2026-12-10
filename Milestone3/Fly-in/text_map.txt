@@ -1,5 +1,5 @@
 # Medium Level 3: Priority zones create optimal path challenges
-nb_drones: 5
+nb_drones: 42
 
 start_hub: start 0 0 [zone=normal color=green]
 hub: slow_path1 1 -1 [zone=restricted color=red]
@@ -17,4 +17,4 @@ connection: slow_path2-merge_point
 connection: slow_path2-slow_path3
 connection: fast_junction-fast_path
 connection: fast_path-merge_point
-connection: merge_point-goal [max_link_capacity=2]
+connection: merge_point-goal [max_link_capacity=23]

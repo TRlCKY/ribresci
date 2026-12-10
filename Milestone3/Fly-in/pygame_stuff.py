@@ -12,8 +12,8 @@ class Visualizer():
         self.height = 1000
         self.screen = pygame.display.set_mode((self.width, self.height))
         self.clock = pygame.time.Clock()
-        self.background = pygame.image.load("images/Background.png")
-        # self.background = pygame.image.load("images/War_background.jpg")
+        # self.background = pygame.image.load("images/Background.png")
+        self.background = pygame.image.load("images/War_background.jpg")
         self.previous_turn = 0
         self.current_turn = 0
         self.scale: float = 0.0
@@ -33,10 +33,10 @@ class Visualizer():
         self.get_scale_and_center()
         self.radius = max(15, int(self.scale * 0.25))
         self.drone_size = int(self.radius * 1.2)
-        self.drone_img = self.load_drone_img("Drone.png")
-        self.cooler_img = self.load_drone_img("Drone_finish.png")
-        # self.drone_img = self.load_drone_img("Daniel.png")
-        # self.cooler_img = self.load_drone_img("Cooler_Daniel.png")
+        # self.drone_img = self.load_drone_img("Drone.png")
+        # self.cooler_img = self.load_drone_img("Drone_finish.png")
+        self.drone_img = self.load_drone_img("Daniel.png")
+        self.cooler_img = self.load_drone_img("Cooler_Daniel.png")
         self.hub_img = self.load_hub_img()
         self.end_pos: tuple[float, float] = (0.0, 0.0)
         for hub in self.hubs:
@@ -165,8 +165,8 @@ class Visualizer():
 
     def load_hub_img(self) -> pygame.surface.Surface | None:
         try:
-            # img = pygame.image.load("images/Ballista.png").convert_alpha()
-            img = pygame.image.load("images/Hub.png").convert_alpha()
+            img = pygame.image.load("images/Ballista.png").convert_alpha()
+            # img = pygame.image.load("images/Hub.png").convert_alpha()
         except (pygame.error, FileNotFoundError):
             return None
         return pygame.transform.smoothscale(img, (self.drone_size,

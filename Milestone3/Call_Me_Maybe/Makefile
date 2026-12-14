@@ -7,7 +7,7 @@ install:
 		$(PIP) install -r $(FILE)
 
 run:
-	 $(PYTHON) $(NAME) $(filter-out $@,$(MAKECMDGOALS))
+	    $(PYTHON) $(NAME)
 
 debug:
 		$(PYTHON) -m pdb $(NAME)

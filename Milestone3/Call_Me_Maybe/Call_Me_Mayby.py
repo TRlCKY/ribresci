@@ -31,7 +31,8 @@ import json, numpy, pydantic, sys
 
 
 def main() -> None:
-    print()
+    argv = sys.argv
+    print(len(argv))
 
 
 if __name__ == "__main__":

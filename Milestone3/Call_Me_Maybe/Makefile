@@ -1,31 +1,28 @@
-PYTHON := python3
-PIP := pip
-NAME := Fly-in.py
-FILE := requirements.txt
+PYTHON := uv run python
+MODULE := src
+
+.PHONY: install run debug clean lint lint-strict
 
 install:
-		$(PIP) install -r $(FILE)
+	uv sync
 
 run:
-	    $(PYTHON) $(NAME)
+	$(PYTHON) -m $(MODULE)
 
 debug:
-		$(PYTHON) -m pdb $(NAME)
+	$(PYTHON) -m pdb -m $(MODULE)
 
 clean:
-	find . -type d -name "__pycache__" -exec rm -rf {} +
-	rm -f output_file/*
-	rm -rf .mypy_cache
-	rm -rf .pytest_cache
+	find . -type d -name "__pycache__" -not -path "./.venv/*" -exec rm -rf {} +
+	rm -rf .mypy_cache .pytest_cache
+	rm -rf data/output/*
 
 lint:
-		flake8 .
-		mypy . --warn-return-any \
-			--warn-unused-ignores \
-			--ignore-missing-imports \
-			--disallow-untyped-defs \
-			--check-untyped-defs
+	uv run flake8 .
+	uv run mypy . --warn-return-any --warn-unused-ignores \
+		--ignore-missing-imports --disallow-untyped-defs \
+		--check-untyped-defs
 
 lint-strict:
-		flake8 .
-		mypy . --strict
+	uv run flake8 .
+	uv run mypy . --strict

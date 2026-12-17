@@ -6,7 +6,7 @@
 /*   By: ribresci <ribresci@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/09 17:12:37 by ribresci          #+#    #+#             */
-/*   Updated: 2026/11/11 12:36:34 by ribresci         ###   ########.fr       */
+/*   Updated: 2026/12/17 14:42:37 by ribresci         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,7 +15,6 @@
 // Prende la chiavetta alla sua destra se ci sono le condizioni per farlo
 int	take_dongle(t_coder *cdr, t_dongle *d)
 {
-	add_back(&d->heap, cdr);
 	if (cdr->error == 1)
 		return (pthread_mutex_unlock(&d->mutex), 1);
 	pop_front(&d->heap);

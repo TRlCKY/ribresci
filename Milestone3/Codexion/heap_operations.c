@@ -6,7 +6,7 @@
 /*   By: ribresci <ribresci@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/05 14:00:29 by ribresci          #+#    #+#             */
-/*   Updated: 2026/11/10 18:12:07 by ribresci         ###   ########.fr       */
+/*   Updated: 2026/12/17 14:45:13 by ribresci         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -63,7 +63,7 @@ void	sort_heap(t_heap *h)
 		i = 0;
 		while (i < h->size - 1)
 		{
-			if (do_switch(h->coders[i], h->coders[i + 1], h->burnout, *h))
+			if (do_switch(h->coders[i], h->coders[i + 1], h->burnout))
 			{
 				coder0 = h->coders[i];
 				h->coders[i] = h->coders[i + 1];
@@ -76,16 +76,13 @@ void	sort_heap(t_heap *h)
 }
 
 // Controlla se vanno scambiati gli elementi
-int	do_switch(t_coder *c1, t_coder *c2, int burnout, t_heap heap)
+int	do_switch(t_coder *c1, t_coder *c2, int burnout)
 {
 	long	d1;
 	long	d2;
 
-	if (strcmp(heap.scheduler, "edf") == 0)
-	{
-		d1 = c1->last_compile_start + burnout;
-		d2 = c2->last_compile_start + burnout;
-	}
+	d1 = c1->last_compile_start + burnout;
+	d2 = c2->last_compile_start + burnout;
 	if (d1 > d2)
 		return (1);
 	return (0);

@@ -6,7 +6,7 @@
 /*   By: ribresci <ribresci@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/02 16:42:16 by ribresci          #+#    #+#             */
-/*   Updated: 2026/11/06 16:57:17 by ribresci         ###   ########.fr       */
+/*   Updated: 2026/12/17 14:45:24 by ribresci         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -142,7 +142,7 @@ t_heap			create_heap(int n, char *scheduler, int burnout);
 void			add_back(t_heap *heap, t_coder *coder);
 void			pop_front(t_heap *heap);
 void			sort_heap(t_heap *heap);
-int				do_switch(t_coder *c1, t_coder *c2, int burnout, t_heap heap);
+int				do_switch(t_coder *c1, t_coder *c2, int burnout);
 int				is_inside(t_heap *heap, t_coder coder);
 
 // heap_operations1

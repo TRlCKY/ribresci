@@ -1,0 +1,4 @@
+LLM:
+https://www.ibm.com/think/topics/large-language-models
+
+Constrained Coding:

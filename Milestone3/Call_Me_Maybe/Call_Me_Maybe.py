@@ -1,4 +1,7 @@
-import json, numpy, pydantic, sys
+import sys, argparse
+from pathlib import Path
+from typing import Any
+# import json, numpy, pydantic
 
 
 # RUN COMMAND:
@@ -28,11 +31,39 @@ import json, numpy, pydantic, sys
 #       valid JSON.
 
 # Prompt -> Tokenization -> Input IDs -> LLM -> Logits -> Next Token Selection
+def parser() -> argparse.Namespace:
+    # Si crea un dizionario con gia' i valori di default, in caso manchino
+    # delle flag
+    new_dict: dict[str: str] = {
+        "functions_definition": "data/input/functions_definition.json",
+        "input": "data/input/function_calling_tests.json",
+        "output": "data/output/function_calls.json"
+    }
+    parserino = argparse.ArgumentParser()
+    parserino.add_argument(
+        "--functions_definition",
+        default=new_dict["--functions_definition"],
+        help="Path of functions_definition.json"
+    )
+    parserino.add_argument(
+        "--input",
+        default=new_dict["--input"],
+        help="Path of input_file.json"
+    )
+    parserino.add_argument(
+        "--output",
+        default=new_dict["--output"],
+        help="Path of output_file.json"
+    )
+    return parserino.parse_args()
 
 
 def main() -> None:
-    argv = sys.argv
-    print(len(argv))
+    try:
+        parserone = parser(sys.argv)
+        print(parserone)
+    except Exception as e:
+        print(f"Got Exception: {e}")
 
 
 if __name__ == "__main__":
